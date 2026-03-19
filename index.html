@@ -1,0 +1,2016 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>職務経歴書 AI添削ツール｜プロ水準に仕上げる</title>
+  <meta name="description" content="職務経歴書をAIが即時分析。具体性・実績・表現・構成を採点し、改善ポイントを自動提案します。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ========================================
+       CSS変数・リセット
+    ======================================== */
+    :root {
+      --bg-dark: #0a0e1a;
+      --bg-card: #111827;
+      --bg-card2: #1a2236;
+      --border: rgba(99, 179, 237, 0.15);
+      --border-glow: rgba(99, 179, 237, 0.4);
+      --accent: #63b3ed;
+      --accent2: #7c3aed;
+      --accent3: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --text-primary: #f0f4ff;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --gradient-main: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      --gradient-blue: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      --gradient-green: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+      --gradient-orange: linear-gradient(135deg, #f9a825 0%, #fa5252 100%);
+      --gradient-teal: linear-gradient(135deg, #0fd850 0%, #f9f047 100%);
+      --shadow-glow: 0 0 40px rgba(99, 179, 237, 0.15);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Noto Sans JP', sans-serif;
+      background: var(--bg-dark);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ========================================
+       背景パーティクル
+    ======================================== */
+    .bg-orbs {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(120px);
+      opacity: 0.12;
+      animation: float 12s ease-in-out infinite;
+    }
+    .orb-1 { width: 600px; height: 600px; background: #764ba2; top: -200px; left: -200px; animation-delay: 0s; }
+    .orb-2 { width: 400px; height: 400px; background: #63b3ed; top: 50%; right: -100px; animation-delay: 4s; }
+    .orb-3 { width: 300px; height: 300px; background: #10b981; bottom: -100px; left: 30%; animation-delay: 8s; }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-30px) scale(1.05); }
+    }
+
+    /* ========================================
+       レイアウト
+    ======================================== */
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* ========================================
+       ヘッダー
+    ======================================== */
+    header {
+      padding: 48px 0 32px;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(99, 179, 237, 0.1);
+      border: 1px solid rgba(99, 179, 237, 0.3);
+      border-radius: 999px;
+      padding: 6px 16px;
+      font-size: 13px;
+      color: var(--accent);
+      margin-bottom: 20px;
+      font-weight: 500;
+    }
+    .badge span { font-size: 16px; }
+
+    h1 {
+      font-size: clamp(28px, 5vw, 52px);
+      font-weight: 900;
+      line-height: 1.25;
+      background: linear-gradient(135deg, #fff 30%, #63b3ed 70%, #a78bfa 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 16px;
+    }
+
+    .subtitle {
+      font-size: 16px;
+      color: var(--text-secondary);
+      max-width: 600px;
+      margin: 0 auto 40px;
+      line-height: 1.8;
+    }
+
+    /* ========================================
+       メインツールエリア
+    ======================================== */
+    .tool-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 768px) {
+      .tool-grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    .card:hover { border-color: var(--border-glow); box-shadow: var(--shadow-glow); }
+
+    .card-label {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 20px;
+      color: var(--text-primary);
+    }
+
+    /* ========================================
+       ファイルドロップゾーン
+    ======================================== */
+    .drop-zone {
+      width: 100%;
+      border: 2px dashed rgba(99, 179, 237, 0.3);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s;
+      background: rgba(99, 179, 237, 0.03);
+      margin-bottom: 12px;
+      position: relative;
+    }
+
+    .drop-zone:hover, .drop-zone.drag-over {
+      border-color: var(--accent);
+      background: rgba(99, 179, 237, 0.07);
+    }
+
+    .drop-zone .drop-icon { font-size: 28px; display: block; margin-bottom: 6px; }
+
+    .drop-zone p {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .drop-zone .drop-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .btn-file-select {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 6px 16px;
+      border-radius: 8px;
+      background: rgba(99, 179, 237, 0.12);
+      border: 1px solid rgba(99, 179, 237, 0.3);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-file-select:hover {
+      background: rgba(99, 179, 237, 0.22);
+    }
+
+    .file-loaded-badge {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      padding: 8px 14px;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      border-radius: 8px;
+      font-size: 12px;
+      color: #6ee7b7;
+      font-weight: 600;
+    }
+    .file-loaded-badge.show { display: flex; }
+
+    /* ========================================
+       テキストエリア
+    ======================================== */
+    .resume-input {
+      width: 100%;
+      min-height: 320px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      color: var(--text-primary);
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 14px;
+      line-height: 1.9;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.3s, box-shadow 0.3s;
+      white-space: pre-wrap;
+    }
+
+    .resume-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(99, 179, 237, 0.1);
+    }
+
+    .resume-input::placeholder { color: var(--text-muted); }
+
+    /* ========================================
+       企業情報エリア
+    ======================================== */
+    .full-width { grid-column: 1 / -1; }
+
+    .company-card {
+      border-color: rgba(124, 58, 237, 0.25);
+    }
+
+    .company-card:hover { border-color: rgba(124, 58, 237, 0.5); }
+
+    .company-card .card-label { color: #a78bfa; }
+
+    .url-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .url-icon {
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .company-url-input {
+      flex: 1;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(124, 58, 237, 0.25);
+      border-radius: 10px;
+      padding: 12px 16px;
+      color: var(--text-primary);
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.3s;
+    }
+    .company-url-input:focus {
+      border-color: #a78bfa;
+      box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.1);
+    }
+    .company-url-input::placeholder { color: var(--text-muted); }
+
+    .company-info-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      letter-spacing: 0.06em;
+    }
+
+    .company-info-input {
+      width: 100%;
+      min-height: 160px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(124, 58, 237, 0.2);
+      border-radius: 12px;
+      padding: 16px;
+      color: var(--text-primary);
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 14px;
+      line-height: 1.8;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.3s;
+    }
+    .company-info-input:focus {
+      border-color: #a78bfa;
+      box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.1);
+    }
+    .company-info-input::placeholder { color: var(--text-muted); }
+
+    .company-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 8px;
+      line-height: 1.6;
+    }
+
+    /* ========================================
+       ボタン
+    ======================================== */
+    .btn-analyze {
+      width: 100%;
+      margin-top: 16px;
+      padding: 18px;
+      border: none;
+      border-radius: 14px;
+      background: var(--gradient-main);
+      color: #fff;
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.2s, box-shadow 0.3s;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 4px 24px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-analyze:hover {
+      opacity: 0.9;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(102, 126, 234, 0.5);
+    }
+
+    .btn-analyze:active { transform: translateY(0); }
+
+    .btn-analyze.loading {
+      pointer-events: none;
+      opacity: 0.7;
+    }
+
+    .btn-analyze .btn-text { transition: opacity 0.3s; }
+    .btn-analyze.loading .btn-text { opacity: 0; }
+
+    .btn-spinner {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 22px; height: 22px;
+      border: 3px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      display: none;
+    }
+    .btn-analyze.loading .btn-spinner { display: block; }
+
+    @keyframes spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
+
+    /* ========================================
+       カウンター
+    ======================================== */
+    .input-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* ========================================
+       結果パネル
+    ======================================== */
+    #result-panel {
+      display: none;
+      grid-column: 1 / -1;
+      animation: fadeInUp 0.6s ease;
+    }
+
+    #result-panel.show { display: block; }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ========================================
+       総合スコア
+    ======================================== */
+    .score-header {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      flex-wrap: wrap;
+    }
+
+    .total-score-wrap {
+      position: relative;
+      width: 130px;
+      height: 130px;
+      flex-shrink: 0;
+    }
+
+    .score-svg {
+      width: 130px;
+      height: 130px;
+      transform: rotate(-90deg);
+    }
+
+    .score-bg-circle { fill: none; stroke: rgba(255,255,255,0.06); stroke-width: 10; }
+    .score-fill-circle {
+      fill: none;
+      stroke-width: 10;
+      stroke-linecap: round;
+      stroke-dasharray: 339.3;
+      stroke-dashoffset: 339.3;
+      transition: stroke-dashoffset 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .score-text-group {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+    }
+    .score-number {
+      font-size: 36px;
+      font-weight: 900;
+      line-height: 1;
+      font-family: 'Inter', sans-serif;
+    }
+    .score-label { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+    .score-info { flex: 1; }
+    .score-rank {
+      font-size: 28px;
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+    .score-summary {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.8;
+    }
+
+    /* ========================================
+       カテゴリスコア
+    ======================================== */
+    .category-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-top: 28px;
+    }
+
+    .cat-card {
+      background: var(--bg-card2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .cat-name {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cat-icon { font-size: 18px; }
+
+    .cat-bar-wrap {
+      height: 8px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .cat-bar {
+      height: 100%;
+      border-radius: 999px;
+      width: 0%;
+      transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .cat-score-text {
+      font-size: 22px;
+      font-weight: 900;
+      font-family: 'Inter', sans-serif;
+      margin-top: 8px;
+    }
+
+    /* ========================================
+       マッチ度パネル
+    ======================================== */
+    #match-panel {
+      display: none;
+      margin-top: 28px;
+      padding: 24px;
+      background: rgba(124, 58, 237, 0.06);
+      border: 1px solid rgba(124, 58, 237, 0.25);
+      border-radius: 16px;
+      animation: fadeInUp 0.5s ease;
+    }
+    #match-panel.show { display: block; }
+
+    .match-header {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .match-score-wrap {
+      position: relative;
+      width: 110px;
+      height: 110px;
+      flex-shrink: 0;
+    }
+
+    .match-score-svg {
+      width: 110px;
+      height: 110px;
+      transform: rotate(-90deg);
+    }
+
+    .match-score-fill {
+      fill: none;
+      stroke-width: 10;
+      stroke-linecap: round;
+      stroke-dasharray: 283.0;
+      stroke-dashoffset: 283.0;
+      transition: stroke-dashoffset 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+      stroke: url(#matchGradient);
+    }
+
+    .match-score-bg { fill: none; stroke: rgba(255,255,255,0.06); stroke-width: 10; }
+
+    .match-score-text {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+    }
+
+    .match-score-num {
+      font-size: 30px;
+      font-weight: 900;
+      font-family: 'Inter', sans-serif;
+      color: #a78bfa;
+    }
+
+    .match-score-label { font-size: 10px; color: var(--text-muted); }
+
+    .match-info { flex: 1; }
+
+    .match-title {
+      font-size: 20px;
+      font-weight: 900;
+      color: #a78bfa;
+      margin-bottom: 6px;
+    }
+
+    .match-subtitle {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+
+    .match-url-display {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      word-break: break-all;
+    }
+
+    .match-columns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 4px;
+    }
+
+    @media (max-width: 600px) {
+      .match-columns { grid-template-columns: 1fr; }
+    }
+
+    .match-col-title {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .match-items { display: flex; flex-direction: column; gap: 8px; }
+
+    .match-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .match-item.hit {
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+    }
+
+    .match-item.miss {
+      background: rgba(239, 68, 68, 0.06);
+      border: 1px solid rgba(239, 68, 68, 0.18);
+    }
+
+    .match-item .mi-icon { font-size: 15px; flex-shrink: 0; margin-top: 1px; }
+    .match-item .mi-text { flex: 1; }
+    .match-item .mi-kw {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .gap-actions {
+      margin-top: 20px;
+      padding: 16px 20px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(167, 139, 250, 0.2);
+      border-radius: 12px;
+    }
+
+    .gap-actions-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: #c4b5fd;
+    }
+
+    .gap-action-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      font-size: 13px;
+      line-height: 1.7;
+      color: var(--text-secondary);
+    }
+    .gap-action-item:last-child { border-bottom: none; }
+    .gap-action-item .ga-num {
+      flex-shrink: 0;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(167, 139, 250, 0.15);
+      color: #a78bfa;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ========================================
+       フィードバックリスト
+    ======================================== */
+    .feedback-section { margin-top: 28px; }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-title::before {
+      content: '';
+      display: block;
+      width: 4px;
+      height: 18px;
+      background: var(--gradient-main);
+      border-radius: 2px;
+    }
+
+    .feedback-list { display: flex; flex-direction: column; gap: 12px; }
+
+    .feedback-item {
+      background: var(--bg-card2);
+      border-radius: 12px;
+      padding: 16px 20px;
+      border-left: 4px solid;
+      animation: fadeIn 0.4s ease both;
+    }
+
+    .feedback-item.danger { border-color: var(--danger); }
+    .feedback-item.warning { border-color: var(--warning); }
+    .feedback-item.success { border-color: var(--accent3); }
+
+    @keyframes fadeIn { from { opacity:0; transform:translateX(-10px); } to { opacity:1; transform:none; } }
+
+    .feedback-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+      display: inline-block;
+    }
+
+    .feedback-item.danger .feedback-tag { background: rgba(239,68,68,0.15); color: #fca5a5; }
+    .feedback-item.warning .feedback-tag { background: rgba(245,158,11,0.15); color: #fcd34d; }
+    .feedback-item.success .feedback-tag { background: rgba(16,185,129,0.15); color: #6ee7b7; }
+
+    .feedback-text {
+      font-size: 14px;
+      line-height: 1.8;
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+    .feedback-sub {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 6px;
+      line-height: 1.7;
+    }
+
+    /* ========================================
+       改善提案
+    ======================================== */
+    .improve-section { margin-top: 28px; }
+
+    .improve-item {
+      background: var(--bg-card2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 12px;
+    }
+
+    .improve-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .improve-before {
+      background: rgba(239,68,68,0.07);
+      border-left: 3px solid var(--danger);
+      border-radius: 0 8px 8px 0;
+      padding: 10px 14px;
+      font-size: 13px;
+      color: #fca5a5;
+      line-height: 1.8;
+      margin-bottom: 8px;
+      white-space: pre-wrap;
+    }
+
+    .improve-arrow {
+      text-align: center;
+      font-size: 18px;
+      color: var(--text-muted);
+      margin: 8px 0;
+    }
+
+    .improve-after {
+      background: rgba(16,185,129,0.07);
+      border-left: 3px solid var(--accent3);
+      border-radius: 0 8px 8px 0;
+      padding: 10px 14px;
+      font-size: 13px;
+      color: #6ee7b7;
+      line-height: 1.8;
+      white-space: pre-wrap;
+    }
+
+    /* ========================================
+       チェックリスト
+    ======================================== */
+    .checklist-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      background: var(--bg-card2);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .check-icon { font-size: 18px; flex-shrink: 0; }
+    .check-text { line-height: 1.5; }
+    .check-text strong { font-weight: 700; display: block; font-size: 13px; }
+    .check-text span { color: var(--text-secondary); font-size: 12px; }
+
+    /* ========================================
+       コピーボタン
+    ======================================== */
+    .btn-copy {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 24px;
+      padding: 14px 28px;
+      border: none;
+      border-radius: 12px;
+      background: rgba(99, 179, 237, 0.1);
+      border: 1px solid rgba(99, 179, 237, 0.3);
+      color: var(--accent);
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-copy:hover {
+      background: rgba(99, 179, 237, 0.2);
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    /* ========================================
+       フッター
+    ======================================== */
+    footer {
+      text-align: center;
+      padding: 48px 0;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    /* ========================================
+       スクロールバー
+    ======================================== */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg-dark); }
+    ::-webkit-scrollbar-thumb { background: #2d3748; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #4a5568; }
+
+    /* ========================================
+       PDF読み込みインジケーター
+    ======================================== */
+    .pdf-loading {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      background: rgba(99,179,237,0.08);
+      border-radius: 8px;
+      font-size: 13px;
+      color: var(--accent);
+      margin-top: 8px;
+    }
+    .pdf-loading.show { display: flex; }
+    .pdf-loading-spin {
+      width: 14px; height: 14px;
+      border: 2px solid rgba(99,179,237,0.3);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+  </style>
+</head>
+<body>
+
+<!-- 背景 -->
+<div class="bg-orbs">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+
+<!-- ヘッダー -->
+<header>
+  <div class="container">
+    <div class="badge"><span>✦</span> AI 添削エンジン搭載</div>
+    <h1>職務経歴書<br>プロ添削ツール</h1>
+    <p class="subtitle">
+      貼り付けるだけで即分析。具体性・実績・表現・構成の4軸でスコア評価し、
+      採用担当者の目に止まる職務経歴書へと改善します。
+    </p>
+  </div>
+</header>
+
+<!-- メインツール -->
+<main class="container">
+  <div class="tool-grid">
+
+    <!-- 入力パネル -->
+    <div class="card">
+      <div class="card-label">Step 1</div>
+      <div class="card-title">職務経歴書を入力する</div>
+
+      <!-- ファイルドロップゾーン -->
+      <div class="drop-zone" id="drop-zone">
+        <span class="drop-icon">📄</span>
+        <p>ファイルをここにドロップ</p>
+        <p class="drop-sub">対応形式：.txt / .pdf / .docx / .pptx</p>
+        <label class="btn-file-select" for="file-input">ファイルを選択</label>
+        <input type="file" id="file-input" accept=".txt,.pdf,.docx,.pptx" style="display:none" />
+      </div>
+
+      <div class="file-loaded-badge" id="file-loaded-badge">
+        <span>✅</span>
+        <span id="file-loaded-name">ファイル読み込み完了</span>
+      </div>
+
+      <div class="pdf-loading" id="pdf-loading">
+        <div class="pdf-loading-spin"></div>
+        <span id="pdf-loading-text">ファイルを解析中...</span>
+      </div>
+
+      <div style="text-align:center; font-size:12px; color:var(--text-muted); margin:10px 0;">または直接貼り付け</div>
+
+      <textarea
+        id="resume-text"
+        class="resume-input"
+        placeholder="ここに職務経歴書の本文を貼り付けてください。&#10;&#10;例）&#10;■ 会社名：〇〇商事株式会社（2020年4月〜現在）&#10;■ 業務内容：営業部にてルート営業を担当。お客様へのご提案や関係構築を行いました。&#10;&#10;AIが自動で問題点を分析し、改善案を提示します。"
+        aria-label="職務経歴書入力エリア"
+      ></textarea>
+
+      <div class="input-meta">
+        <span id="char-count">0 文字</span>
+        <span>推奨: 300〜2000文字</span>
+      </div>
+    </div>
+
+    <!-- 使い方パネル -->
+    <div class="card">
+      <div class="card-label">How it works</div>
+      <div class="card-title">4つの評価軸で徹底分析</div>
+
+      <div class="checklist-grid" style="grid-template-columns:1fr;">
+        <div class="check-item">
+          <span class="check-icon">🎯</span>
+          <div class="check-text">
+            <strong>具体性スコア</strong>
+            <span>数字・期間・規模が入っているか</span>
+          </div>
+        </div>
+        <div class="check-item">
+          <span class="check-icon">🏆</span>
+          <div class="check-text">
+            <strong>実績スコア</strong>
+            <span>成果・改善・達成が明示されているか</span>
+          </div>
+        </div>
+        <div class="check-item">
+          <span class="check-icon">✍️</span>
+          <div class="check-text">
+            <strong>表現スコア</strong>
+            <span>能動的な動詞・STAR法が使われているか</span>
+          </div>
+        </div>
+        <div class="check-item">
+          <span class="check-icon">📐</span>
+          <div class="check-text">
+            <strong>構成スコア</strong>
+            <span>会社名・期間・役割・業務・実績が揃っているか</span>
+          </div>
+        </div>
+        <div class="check-item">
+          <span class="check-icon">🏢</span>
+          <div class="check-text">
+            <strong>企業マッチ度（新機能）</strong>
+            <span>Step 2に企業情報を入れると自動計算</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2: 企業情報カード（フル幅） -->
+    <div class="card company-card full-width">
+      <div class="card-label">Step 2（任意）</div>
+      <div class="card-title">🏢 応募企業とのマッチ度を分析する</div>
+
+      <div class="url-input-wrap">
+        <span class="url-icon">🔗</span>
+        <input
+          type="url"
+          id="company-url"
+          class="company-url-input"
+          placeholder="企業サイトURL（例：https://www.company.co.jp）"
+          aria-label="企業URL"
+        />
+      </div>
+
+      <div class="company-info-label">📋 求人票・企業概要・事業内容を貼り付け（URLのほかに情報を追加するとマッチ度精度が向上します）</div>
+      <textarea
+        id="company-info"
+        class="company-info-input"
+        placeholder="求人票や採用ページから以下をコピーして貼り付けてください：&#10;&#10;・求める人物像・必要なスキル・経験&#10;・事業内容・業界・職種&#10;・社風・バリューズ&#10;&#10;例）「当社では、新規顧客開拓経験3年以上、CRM活用経験、マネジメント経験のある方を求めています。SaaS事業を展開しており、DXを推進する組織です。」"
+        aria-label="企業情報入力エリア"
+      ></textarea>
+      <p class="company-hint">💡 入力は任意です。企業情報を追加すると「マッチしているポイント」「追記すべき不足情報」が分析結果に追加されます。</p>
+    </div>
+
+    <!-- 添削ボタン（Step2の下） -->
+    <div class="full-width" style="text-align:center; padding: 4px 0 8px;">
+      <button class="btn-analyze" id="analyze-btn" onclick="analyzeResume()" aria-label="添削を開始する" style="max-width:520px; margin:0 auto; display:block;">
+        <span class="btn-text">✦ 今すぐ添削する</span>
+        <div class="btn-spinner"></div>
+      </button>
+    </div>
+
+    <!-- 結果パネル -->
+    <div id="result-panel" class="card full-width">
+      <!-- 総合スコア -->
+      <div class="card-label">Analysis Result</div>
+      <div class="card-title">添削結果</div>
+
+      <div class="score-header">
+        <div class="total-score-wrap">
+          <svg class="score-svg" viewBox="0 0 120 120">
+            <circle class="score-bg-circle" cx="60" cy="60" r="54"/>
+            <circle class="score-fill-circle" id="score-circle" cx="60" cy="60" r="54"/>
+          </svg>
+          <div class="score-text-group">
+            <div class="score-number" id="score-num">0</div>
+            <div class="score-label">/ 100</div>
+          </div>
+        </div>
+
+        <div class="score-info">
+          <div class="score-rank" id="score-rank">—</div>
+          <div class="score-summary" id="score-summary">分析中...</div>
+        </div>
+      </div>
+
+      <!-- カテゴリスコア -->
+      <div class="category-grid">
+        <div class="cat-card">
+          <div class="cat-name"><span class="cat-icon">🎯</span> 具体性</div>
+          <div class="cat-bar-wrap"><div class="cat-bar" id="bar-specificity" style="background:var(--gradient-blue)"></div></div>
+          <div class="cat-score-text" id="score-specificity">0</div>
+        </div>
+        <div class="cat-card">
+          <div class="cat-name"><span class="cat-icon">🏆</span> 実績</div>
+          <div class="cat-bar-wrap"><div class="cat-bar" id="bar-achievement" style="background:var(--gradient-green)"></div></div>
+          <div class="cat-score-text" id="score-achievement">0</div>
+        </div>
+        <div class="cat-card">
+          <div class="cat-name"><span class="cat-icon">✍️</span> 表現</div>
+          <div class="cat-bar-wrap"><div class="cat-bar" id="bar-expression" style="background:var(--gradient-main)"></div></div>
+          <div class="cat-score-text" id="score-expression">0</div>
+        </div>
+        <div class="cat-card">
+          <div class="cat-name"><span class="cat-icon">📐</span> 構成</div>
+          <div class="cat-bar-wrap"><div class="cat-bar" id="bar-structure" style="background:var(--gradient-orange)"></div></div>
+          <div class="cat-score-text" id="score-structure">0</div>
+        </div>
+        <div class="cat-card">
+          <div class="cat-name"><span class="cat-icon">🏢</span> 組織貢献度</div>
+          <div class="cat-bar-wrap"><div class="cat-bar" id="bar-orgcontrib" style="background:linear-gradient(135deg,#f093fb 0%,#f5576c 100%)"></div></div>
+          <div class="cat-score-text" id="score-orgcontrib">0</div>
+        </div>
+      </div>
+
+      <!-- マッチ度パネル（企業情報入力時のみ表示） -->
+      <div id="match-panel">
+        <svg width="0" height="0" style="position:absolute">
+          <defs>
+            <linearGradient id="matchGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#a78bfa"/>
+              <stop offset="100%" stop-color="#7c3aed"/>
+            </linearGradient>
+          </defs>
+        </svg>
+
+        <div class="section-title">🏢 応募企業マッチ度分析</div>
+
+        <div class="match-header">
+          <div class="match-score-wrap">
+            <svg class="match-score-svg" viewBox="0 0 110 110">
+              <circle class="match-score-bg" cx="55" cy="55" r="45"/>
+              <circle class="match-score-fill" id="match-score-circle" cx="55" cy="55" r="45"/>
+            </svg>
+            <div class="match-score-text">
+              <div class="match-score-num" id="match-score-num">0</div>
+              <div class="match-score-label">/ 100</div>
+            </div>
+          </div>
+
+          <div class="match-info">
+            <div class="match-title" id="match-rank-text">—</div>
+            <div class="match-subtitle" id="match-summary-text">分析中...</div>
+            <div class="match-url-display" id="match-url-display"></div>
+          </div>
+        </div>
+
+        <div class="match-columns">
+          <div>
+            <div class="match-col-title">✅ マッチしているポイント</div>
+            <div class="match-items" id="match-hits"></div>
+          </div>
+          <div>
+            <div class="match-col-title">⚠️ 不足・追記が必要な情報</div>
+            <div class="match-items" id="match-misses"></div>
+          </div>
+        </div>
+
+        <div class="gap-actions" id="gap-actions">
+          <div class="gap-actions-title">📝 マッチ度を上げるために追記すべきこと（優先順位順）</div>
+          <div id="gap-action-list"></div>
+        </div>
+      </div>
+
+      <!-- フィードバック -->
+      <div class="feedback-section">
+        <div class="section-title">詳細フィードバック</div>
+        <div class="feedback-list" id="feedback-list"></div>
+      </div>
+
+      <!-- 改善提案 -->
+      <div class="improve-section" id="improve-section">
+        <div class="section-title">Before / After 改善提案</div>
+        <div id="improve-list"></div>
+      </div>
+
+      <!-- コピーボタン -->
+      <button class="btn-copy" onclick="copyFeedback()" id="copy-btn">
+        📋 フィードバックをコピー
+      </button>
+    </div>
+
+  </div>
+</main>
+
+<footer>
+  <div class="container">
+    <p>職務経歴書 AI添削ツール</p>
+    <p style="margin-top:14px; font-size:12px; color:#475569; line-height:1.9; max-width:680px; margin-left:auto; margin-right:auto;">
+      本サービスは、職務経歴書の表現・構成・内容に関するAIによる添削・改善提案を提供するものです。<br>
+      分析結果はあくまで参考情報であり、書類選考の通過・採用結果を確約・保証するものではありません。<br>
+      最終的な応募書類の内容については、ご自身の判断と責任においてご確認のうえご使用ください。
+    </p>
+  </div>
+</footer>
+
+<!-- PDF.js CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<!-- mammoth.js（Word .docx テキスト抽出） -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<!-- JSZip（PowerPoint .pptx XML解析） -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+  'use strict';
+
+  // PDF.js ワーカー設定
+  if (typeof pdfjsLib !== 'undefined') {
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+      'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  }
+
+  /* ========================================
+     ファイルドロップ & 選択機能
+  ======================================== */
+  const dropZone    = document.getElementById('drop-zone');
+  const fileInput   = document.getElementById('file-input');
+  const resumeTextarea = document.getElementById('resume-text');
+  const charCount   = document.getElementById('char-count');
+  const fileLoadedBadge = document.getElementById('file-loaded-badge');
+  const fileLoadedName  = document.getElementById('file-loaded-name');
+  const pdfLoading  = document.getElementById('pdf-loading');
+
+  // ドラッグ & ドロップ
+  dropZone.addEventListener('dragover', e => {
+    e.preventDefault();
+    dropZone.classList.add('drag-over');
+  });
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault();
+    dropZone.classList.remove('drag-over');
+    const file = e.dataTransfer.files[0];
+    if (file) handleFile(file);
+  });
+
+  // クリックでファイル選択
+  fileInput.addEventListener('change', () => {
+    if (fileInput.files[0]) handleFile(fileInput.files[0]);
+  });
+
+  /**
+   * ファイルを読み込んでテキストエリアに反映する
+   */
+  function handleFile(file) {
+    const ext = file.name.split('.').pop().toLowerCase();
+    if (ext === 'txt') {
+      readTextFile(file);
+    } else if (ext === 'pdf') {
+      readPdfFile(file);
+    } else if (ext === 'docx') {
+      readDocxFile(file);
+    } else if (ext === 'pptx') {
+      readPptxFile(file);
+    } else {
+      alert('対応形式は .txt / .pdf / .docx / .pptx のみです');
+    }
+  }
+
+  function readTextFile(file) {
+    const reader = new FileReader();
+    reader.onload = e => {
+      setResumeText(e.target.result, file.name);
+    };
+    reader.readAsText(file, 'UTF-8');
+  }
+
+  async function readPdfFile(file) {
+    if (typeof pdfjsLib === 'undefined') {
+      alert('PDF.js の読み込みに失敗しました。ページを再読み込みしてください。');
+      return;
+    }
+    showFileLoading('PDFを解析中...');
+    try {
+      const arrayBuffer = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      let fullText = '';
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
+        const content = await page.getTextContent();
+        const pageText = content.items.map(item => item.str).join(' ');
+        fullText += pageText + '\n';
+      }
+      setResumeText(fullText.trim(), file.name);
+    } catch (err) {
+      alert('PDFの読み込みに失敗しました。別の方法でテキストを貼り付けてください。');
+      console.error(err);
+    } finally {
+      pdfLoading.classList.remove('show');
+    }
+  }
+
+  async function readDocxFile(file) {
+    if (typeof mammoth === 'undefined') {
+      alert('mammoth.js の読み込みに失敗しました。ページを再読み込みしてください。');
+      return;
+    }
+    showFileLoading('Wordファイルを解析中...');
+    try {
+      const arrayBuffer = await file.arrayBuffer();
+      const result = await mammoth.extractRawText({ arrayBuffer });
+      setResumeText(result.value.trim(), file.name);
+    } catch (err) {
+      alert('Wordファイルの読み込みに失敗しました。別の方法でテキストを貼り付けてください。');
+      console.error(err);
+    } finally {
+      pdfLoading.classList.remove('show');
+    }
+  }
+
+  async function readPptxFile(file) {
+    if (typeof JSZip === 'undefined') {
+      alert('JSZip の読み込みに失敗しました。ページを再読み込みしてください。');
+      return;
+    }
+    showFileLoading('PowerPointファイルを解析中...');
+    try {
+      const arrayBuffer = await file.arrayBuffer();
+      const zip = await JSZip.loadAsync(arrayBuffer);
+      // スライドXMLを番号順に取得してテキスト抽出
+      const slideFiles = Object.keys(zip.files)
+        .filter(name => /^ppt\/slides\/slide\d+\.xml$/.test(name))
+        .sort((a, b) => {
+          const na = parseInt(a.match(/\d+/)[0]);
+          const nb = parseInt(b.match(/\d+/)[0]);
+          return na - nb;
+        });
+      let fullText = '';
+      for (const name of slideFiles) {
+        const xml = await zip.files[name].async('text');
+        // <a:t>タグからテキスト取得
+        const matches = xml.match(/<a:t(?:\s[^>]*)?>([^<]*)<\/a:t>/g) || [];
+        const slideText = matches
+          .map(m => m.replace(/<[^>]+>/g, '').trim())
+          .filter(t => t.length > 0)
+          .join(' ');
+        if (slideText) fullText += slideText + '\n';
+      }
+      setResumeText(fullText.trim(), file.name);
+    } catch (err) {
+      alert('PowerPointファイルの読み込みに失敗しました。別の方法でテキストを貼り付けてください。');
+      console.error(err);
+    } finally {
+      pdfLoading.classList.remove('show');
+    }
+  }
+
+  function showFileLoading(msg) {
+    document.getElementById('pdf-loading-text').textContent = msg;
+    pdfLoading.classList.add('show');
+  }
+
+  function setResumeText(text, filename) {
+    resumeTextarea.value = text;
+    charCount.textContent = `${text.length.toLocaleString()} 文字`;
+    fileLoadedName.textContent = `${filename} を読み込みました（${text.length.toLocaleString()} 文字）`;
+    fileLoadedBadge.classList.add('show');
+  }
+
+  /* ========================================
+     文字数カウント
+  ======================================== */
+  resumeTextarea.addEventListener('input', () => {
+    const len = resumeTextarea.value.length;
+    charCount.textContent = `${len.toLocaleString()} 文字`;
+    if (fileLoadedBadge.classList.contains('show')) {
+      fileLoadedBadge.classList.remove('show');
+    }
+  });
+
+  /* ========================================
+     分析エンジン本体
+  ======================================== */
+
+  /** 具体性スコア */
+  function calcSpecificityScore(text) {
+    let s = 0; const d = [];
+    const nums = text.match(/\d+/g) || [];
+    if (nums.length >= 6) { s += 30; d.push({type:'success', text:`具体的な数字が豊富です（${nums.length}箇所）`, sub:'採用担当者に信頼感を与える重要な要素です'}); }
+    else if (nums.length >= 2) { s += 15; d.push({type:'warning', text:`数字はありますが不十分（現在${nums.length}箇所）`, sub:'売上・件数・人数・期間など6箇所以上が理想です'}); }
+    else { d.push({type:'danger', text:'具体的な数字がほとんどありません', sub:'「売上○○円」「顧客○社」「削減率○%」など数値を必ず入れてください'}); }
+
+    if (/\d+\s*%/.test(text)) { s += 15; d.push({type:'success', text:'パーセント表記で成果を定量化しています'}); }
+    else { d.push({type:'warning', text:'パーセント(%)での表現がありません', sub:'「前年比115%」「コスト20%削減」など比率表現を追加しましょう'}); }
+
+    if (/\d+年|\d+ヶ月|\d+ヵ月|\d+か月/.test(text)) { s += 10; d.push({type:'success', text:'業務期間・在籍期間が明記されています'}); }
+    else { d.push({type:'warning', text:'業務期間の記載がありません', sub:'「○年○ヶ月担当」「20XX年〜20XX年」のように期間を入れましょう'}); }
+
+    if (/\d+名|\d+人|\d+社|\d+件|\d+万|\d+億/.test(text)) { s += 25; d.push({type:'success', text:'人数・社数・金額などの規模感が記載されています'}); }
+    else { d.push({type:'danger', text:'規模感が伝わりません', sub:'「チーム○名をリード」「年商○億円の顧客を担当」など規模を追記してください'}); }
+
+    if (/比|対前年|前年比|前期比|伸び|成長率/.test(text)) { s += 20; d.push({type:'success', text:'前年比・成長率など比較軸での表現があります'}); }
+    else { d.push({type:'warning', text:'時系列比較（前年比など）がありません', sub:'「前年比○%増」「入社時の○倍」など変化の幅を示すと説得力が増します'}); }
+
+    return {score: Math.min(s, 100), details: d};
+  }
+
+  /** 実績スコア */
+  function calcAchievementScore(text) {
+    let s = 0; const d = [];
+    const kwds = ['達成','改善','削減','向上','増加','拡大','獲得','成約','受注','表彰','受賞','最優秀','1位','一位','主導','リード','牽引','黒字化'];
+    const found = kwds.filter(k => text.includes(k));
+    if (found.length >= 4) { s += 40; d.push({type:'success', text:`実績キーワードが充実しています（${found.slice(0,4).join('・')} など）`}); }
+    else if (found.length >= 2) { s += 20; d.push({type:'warning', text:`実績キーワードが少ない（現在：${found.join('・')}）`, sub:'「○%達成」「コスト削減」「新規獲得」など成果を明示してください'}); }
+    else { d.push({type:'danger', text:'実績・成果の記述がほぼありません', sub:'採用担当者は「何をしたか」より「どんな成果を出したか」を重視します。実績を必ず書いてください'}); }
+
+    const verbs = ['立案','構築','推進','実施','展開','強化','最適化','統括','設計','開発','運用','導入','改革','構想'];
+    const fv = verbs.filter(k => text.includes(k));
+    if (fv.length >= 3) { s += 30; d.push({type:'success', text:'主体性が伝わる能動的な動詞が使われています'}); }
+    else if (fv.length >= 1) { s += 15; d.push({type:'warning', text:'能動的な動詞がやや少ない', sub:'「担当した」→「立案・推進した」のように主体的な表現に変えましょう'}); }
+    else { d.push({type:'danger', text:'受け身の表現が多い', sub:'「担当した」「行いました」を「主導した」「構築した」などに書き換えてください'}); }
+
+    if (/表彰|受賞|MVP|最優秀|1位|一位|トップ|全社|全国/.test(text)) { s += 20; d.push({type:'success', text:'表彰・受賞・社内評価の記載があります（非常に効果的です）'}); }
+    else { d.push({type:'warning', text:'表彰・受賞歴が見当たりません', sub:'表彰歴があれば必ず記載を。「社内MVP受賞」「全社○位」なども有効です'}); }
+
+    if (/\d+.*達成|\d+.*削減|\d+.*改善|\d+.*向上|\d+.*獲得/.test(text)) { s += 10; d.push({type:'success', text:'数字と実績キーワードが組み合わさっており説得力があります'}); }
+    else { d.push({type:'warning', text:'実績に数字が紐づいていません', sub:'「売上目標を○%達成」「コストを○万円削減」のように数字と成果をセットで書いてください'}); }
+
+    return {score: Math.min(s, 100), details: d};
+  }
+
+  /** 表現スコア */
+  function calcExpressionScore(text) {
+    let s = 50; const d = [];
+    const weaks = [
+      {p:/などを行いました|などを担当|などが主な業務/, l:'「など」でぼかした表現が多い', h:'「など」を使わず具体的に何をしたかを明記してください'},
+      {p:/させていただきました|していただきました/, l:'過度に謙遜した表現（履歴書調）がある', h:'「〜しました」「〜を実行しました」とシンプルに書きましょう'},
+      {p:/普通に|普段から|色々と|いろいろ|なんとなく/, l:'曖昧な副詞が含まれています', h:'「普通に対応」→「冷静に課題分析し対処」のように具体化しましょう'},
+      {p:/頑張り|努力し|一生懸命/, l:'「頑張った」系の表現は成果が見えません', h:'「頑張った」より「その結果○○を達成した」という成果フレームで書いてください'},
+    ];
+    weaks.forEach(({p,l,h}) => { if (p.test(text)) { s -= 8; d.push({type:'warning', text:l, sub:h}); } });
+
+    const hasStar = (text.includes('課題')||text.includes('問題')||text.includes('背景')) &&
+                    (text.includes('施策')||text.includes('対策')||text.includes('取り組み')||text.includes('実施')) &&
+                    (text.includes('結果')||text.includes('成果')||text.includes('達成'));
+    if (hasStar) { s += 20; d.push({type:'success', text:'STAR法（背景→課題→行動→結果）の流れで記述されています', sub:'採用担当者が最も読みやすい構造です'}); }
+    else { d.push({type:'warning', text:'STAR法の流れが不明確です', sub:'「背景/課題 → 取り組み → 結果」の3段構成で書くと各エピソードの理解度が格段に上がります'}); }
+
+    const sents = text.split(/[。]/g).filter(x => x.length > 0);
+    const longSents = sents.filter(x => x.length > 80);
+    if (longSents.length > 2) { s -= 8; d.push({type:'warning', text:`長文が${longSents.length}箇所あります`, sub:'1文は50文字以内が目安。長い文は句点で区切りスキャンしやすくしましょう'}); }
+    else { d.push({type:'success', text:'文の長さは適切に保たれています'}); }
+
+    if (/弊社|当社|私どもの会社/.test(text)) { s -= 5; d.push({type:'warning', text:'「弊社」「当社」は職務経歴書では不自然', sub:'「（社名）にて」や「前職では」と書きましょう'}); }
+
+    if (/DX|デジタル化|自動化|効率化|標準化|仕組み化/.test(text)) { s += 10; d.push({type:'success', text:'現代のビジネストレンドに即したキーワードが使われています'}); }
+    else { d.push({type:'warning', text:'現代的なキーワードが見当たりません', sub:'「DX推進」「業務自動化」「標準化」など現代ビジネスの文脈で語られる言葉を1〜2個入れると印象が変わります'}); }
+
+    return {score: Math.max(Math.min(s, 100), 10), details: d};
+  }
+
+  /** 構成スコア */
+  function calcStructureScore(text) {
+    let s = 0; const d = [];
+    if (/株式会社|合同会社|有限会社|Inc\.|Ltd\.|（在職中|現在/.test(text)) { s += 15; d.push({type:'success', text:'勤務先（会社名）が記載されています'}); }
+    else { d.push({type:'danger', text:'会社名が見当たりません', sub:'「株式会社○○（20XX年〜現在）」の形式で必ず記載してください'}); }
+
+    if (/\d{4}年|\d{2}年|\d+月/.test(text)) { s += 15; d.push({type:'success', text:'在籍期間が記載されています'}); }
+    else { d.push({type:'danger', text:'在籍期間が不明確です', sub:'「2020年4月〜2023年3月（3年間）」のように入退社時期を明示してください'}); }
+
+    if (/職種|ポジション|役職|部長|課長|マネージャー|リーダー|主任|エンジニア|営業|企画|総務|経理|マーケ|デザイナー|コンサル/.test(text)) { s += 20; d.push({type:'success', text:'担当職種・役割が明記されています'}); }
+    else { d.push({type:'warning', text:'職種・役割の記載が薄い', sub:'「○○部 係長」「マーケリードエンジニア（部下○名）」のように役割を明確に書いてください'}); }
+
+    if (/業務内容|担当業務|主な業務|仕事内容/.test(text)) { s += 15; d.push({type:'success', text:'業務内容セクションが設けられています'}); }
+    else { d.push({type:'warning', text:'業務内容のラベルがありません', sub:'「■業務内容：」のように見出しをつけると採用担当者がスキャンしやすくなります'}); }
+
+    if (/実績|成果|アピール|主な成果|取り組み/.test(text)) { s += 20; d.push({type:'success', text:'実績・成果セクションが設けられています'}); }
+    else { d.push({type:'danger', text:'実績セクションがありません', sub:'「■主な実績：」を追加し、定量的な成果を箇条書きで3〜5件記載してください'}); }
+
+    const bulletCount = (text.match(/[-・●▶◆‐]/g) || []).length;
+    if (bulletCount >= 4) { s += 15; d.push({type:'success', text:`箇条書きが${bulletCount}箇所あり読みやすい構成です`}); }
+    else { d.push({type:'warning', text:'箇条書きが少ない', sub:'業務内容・実績は「‐」「・」で箇条書きにすると採用担当者に読み飛ばされにくくなります'}); }
+
+    return {score: Math.min(s, 100), details: d};
+  }
+
+  /** 組織貢献度スコア */
+  function calcOrgContribScore(text) {
+    let s = 0; const d = [];
+    if (/チーム|組織|部門|メンバー|後輩|部下|横断/.test(text)) { s += 20; d.push({type:'success', text:'組織・チームへの関与が記載されています'}); }
+    else { d.push({type:'danger', text:'組織・チームへの影響が見えません', sub:'「チーム○名をマネジメントし○○を達成」など組織規模での貢献を記載してください'}); }
+
+    if (/全社|展開|ナレッジ|仕組み|標準化|テンプレ|マニュアル|教育|育成/.test(text)) { s += 25; d.push({type:'success', text:'個人実績を組織・標準化まで展開した実績が伝わります', sub:'「再現性」と「拡張性」がアピールできています'}); }
+    else { d.push({type:'warning', text:'実績が個人止まりで組織への展開が見えません', sub:'「仕組み化して他部門に展開」「マニュアル化して教育に活用」など波及効果を書くと採用後のイメージが膨らみます'}); }
+
+    if (/貢献|活かし|活かせ|役立て|御社|入社後|前職の経験/.test(text)) { s += 20; d.push({type:'success', text:'自分の経験を次の職場でどう活かすかが記載されています', sub:'採用担当者が「採用後のイメージ」を持ちやすくなります'}); }
+    else { d.push({type:'danger', text:'「この経験を御社でどう活かすか」が書かれていません', sub:'最後に「この経験を活かし御社では○○に貢献したい」という一文を追記するだけで通過率が上がります'}); }
+
+    if (/工数|コスト|売上|利益|満足度|NPS|定着率|離職率|生産性/.test(text)) { s += 20; d.push({type:'success', text:'組織・事業への定量インパクトが伝わります'}); }
+    else { d.push({type:'warning', text:'事業へのインパクトが数値で示されていません', sub:'「工数を月○時間削減」「顧客満足度○ポイント向上」など事業KPIへの貢献を数値で示しましょう'}); }
+
+    if (/課題|問題|改善|ボトルネック/.test(text)) { s += 15; d.push({type:'success', text:'課題を起点にした思考プロセスが見えます'}); }
+    else { d.push({type:'warning', text:'どんな組織課題を解決したのかが見えません', sub:'「○○という課題があり→○○の施策を実施→○○という成果を得た」という課題解決型で書きましょう'}); }
+
+    return {score: Math.min(s, 100), details: d};
+  }
+
+  /* ========================================
+     企業マッチ度エンジン（精度改善版）
+  ======================================== */
+
+  /**
+   * 企業情報テキストと職務経歴書テキストを比較し、マッチ度を算出する
+   *
+   * 設計方針：
+   * 1. キーワード粒度での個別照合（カテゴリ一致より厳密）
+   * 2. 重要度別ウェイト付き加重平均スコアリング
+   * 3. 「必須」キーワードを見落とした場合のペナルティ
+   * 4. 数値の定量化文脈で見つかった場合はボーナス
+   * 5. 圧縮係数でスコアを抑制（100%は事実上不可能に）
+   */
+  function calcMatchScore(resumeText, companyText, companyUrl) {
+    if (!companyText.trim() && !companyUrl.trim()) return null;
+
+    const combined = companyText + ' ' + companyUrl;
+
+    // ===== キーワードマスター =====
+    // [キーワード, ウェイト(1〜10), 表示ラベル, アイコン, シノニム配列]
+    const KW_MASTER = [
+      // ── 営業 ──
+      ['法人営業',       10, '法人営業',             '📊', ['BtoB営業','法人向け営業']],
+      ['新規開拓',       10, '新規顧客開拓',         '📊', ['新規営業','新規獲得','新規顧客']],
+      ['インサイドセールス', 10, 'インサイドセールス', '📊', ['IS','内勤営業']],
+      ['フィールドセールス',  9, 'フィールドセールス', '📊', ['FS','訪問営業','外勤']],
+      ['提案営業',        9, '提案型営業',           '📊', ['ソリューション営業','課題提案']],
+      ['ルート営業',      7, 'ルート営業',           '📊', ['既存顧客','関係維持']],
+      ['代理店',          7, '代理店営業',           '📊', ['パートナーセールス','販売店']],
+      ['商談',            5, '商談・クロージング',   '📊', ['クロージング','受注活動']],
+      ['SFA',             8, 'SFA活用',              '📊', ['Salesforce','HubSpot','CRM']],
+
+      // ── マーケティング ──
+      ['SEO',            10, 'SEO',                  '📣', ['検索最適化','オーガニック流入']],
+      ['SEM',            10, 'SEM',                  '📣', ['リスティング広告','検索広告']],
+      ['コンテンツマーケティング', 9, 'コンテンツマーケ', '📣', ['コンテンツ制作','オウンドメディア']],
+      ['SNS運用',         9, 'SNS運用',              '📣', ['Twitter運用','Instagram','X運用']],
+      ['広告運用',        9, '広告運用',             '📣', ['Google広告','Meta広告','運用型広告']],
+      ['CRM',             9, 'CRM活用',              '📣', ['顧客管理','MA','マーケティングオートメーション']],
+      ['グロース',        9, 'グロースハック',       '📣', ['グロースハック','PLG','リード獲得']],
+      ['マーケティング',  6, 'マーケティング全般',   '📣', ['マーケ','ブランディング','集客']],
+
+      // ── エンジニアリング ──
+      ['Python',         10, 'Python',               '💻', ['python']],
+      ['Java',           10, 'Java',                 '💻', ['java','SpringBoot']],
+      ['TypeScript',     10, 'TypeScript',           '💻', ['typescript','TS']],
+      ['JavaScript',      9, 'JavaScript',           '💻', ['js','ES2023']],
+      ['React',          10, 'React',                '💻', ['React.js','ReactNative']],
+      ['Vue',             9, 'Vue.js',               '💻', ['Vue3','Nuxt']],
+      ['AWS',            10, 'AWS',                  '💻', ['Amazon Web Services','EC2','Lambda']],
+      ['GCP',            10, 'GCP',                  '💻', ['Google Cloud','BigQuery']],
+      ['Azure',          10, 'Azure',                '💻', ['Microsoft Azure']],
+      ['Docker',         10, 'Docker',               '💻', ['コンテナ','Kubernetes','k8s']],
+      ['CI/CD',          10, 'CI/CD',                '💻', ['GitHub Actions','CircleCI','Jenkins']],
+      ['アジャイル',      8, 'アジャイル開発',       '💻', ['スクラム','Scrum','スプリント']],
+      ['要件定義',        8, '要件定義',             '💻', ['RFP','仕様策定','ユーザーストーリー']],
+      ['インフラ',        7, 'インフラ構築',         '💻', ['サーバー構築','ネットワーク','クラウド設計']],
+
+      // ── マネジメント ──
+      ['マネジメント',    9, 'チームマネジメント',   '👥', ['チームリード','組織管理','部下育成']],
+      ['採用',            8, '採用・HRBPの経験',     '👥', ['中途採用','新卒採用','スカウト']],
+      ['育成',            8, '人材育成',             '👥', ['OJT','研修設計','コーチング']],
+      ['1on1',            9, '1on1実施',             '👥', ['one on one','面談','キャリア支援']],
+      ['組織開発',       10, '組織開発',             '👥', ['カルチャー設計','エンゲージメント','チームビルド']],
+      ['評価制度',        8, '評価制度運用',         '👥', ['MBO','OKR','評価設計']],
+
+      // ── DX・データ ──
+      ['DX',              9, 'DX推進',               '⚡', ['デジタルトランスフォーメーション','デジタル化']],
+      ['データ分析',     10, 'データ分析',           '⚡', ['BI','アナリティクス','データドリブン']],
+      ['SQL',            10, 'SQL',                  '⚡', ['データベース','BigQuery SQL']],
+      ['Tableau',        10, 'Tableau',              '⚡', ['BI構築','Looker','Redash']],
+      ['RPA',             9, 'RPA・自動化',          '⚡', ['UiPath','Power Automate','Robotic Process']],
+      ['GA4',            10, 'GA4・アクセス解析',    '⚡', ['Googleアナリティクス','アクセス解析']],
+      ['AI',              8, 'AI・機械学習活用',     '⚡', ['機械学習','LLM','ChatGPT活用','生成AI']],
+
+      // ── 事業企画・PM ──
+      ['事業企画',       10, '事業企画',             '🎯', ['新規事業開発','事業創出']],
+      ['プロダクトマネジメント', 10, 'PdM・プロダクト管理', '🎯', ['PdM','プロダクトオーナー','PO']],
+      ['PMO',            10, 'PMO',                  '🎯', ['プロジェクト管理','PjM','WBS管理']],
+      ['KPI管理',         9, 'KPI設計・管理',        '🎯', ['KPI','OKR','目標管理','指標設計']],
+      ['アライアンス',    9, 'アライアンス・業務提携', '🎯', ['パートナーシップ','提携交渉','協業']],
+      ['ロードマップ',    8, 'ロードマップ策定',     '🎯', ['中長期計画','製品ロードマップ']],
+
+      // ── コンサル・業務改善 ──
+      ['コンサルティング', 9, 'コンサルティング',    '🔍', ['コンサル','アドバイザリー']],
+      ['業務改善',        8, '業務改善・BPR',        '🔍', ['BPR','プロセス改善','効率化施策']],
+      ['課題解決',        7, '課題解決力',           '🔍', ['問題解決','ボトルネック解消']],
+
+      // ── 財務・経理 ──
+      ['財務',            9, '財務・ファイナンス',   '💰', ['CFO補佐','財務管理','資金管理']],
+      ['予算管理',        9, '予算管理',             '💰', ['コスト管理','予実管理','バジェット']],
+      ['損益管理',       10, '損益管理・PL責任',     '💰', ['P&L','PL管理','収益管理']],
+      ['IFRS',           10, 'IFRS対応',             '💰', ['国際会計基準','連結決算']],
+      ['M&A',            10, 'M&A',                  '💰', ['デューデリジェンス','買収','PMI']],
+      ['IPO',            10, 'IPO準備経験',          '💰', ['上場準備','ショートフォーム']],
+
+      // ── CS・サポート ──
+      ['カスタマーサクセス', 10, 'カスタマーサクセス','🤝', ['CS','顧客成功','Customer Success']],
+      ['オンボーディング', 10, 'オンボーディング',   '🤝', ['定着支援','初期導入','導入支援']],
+      ['チャーン',        9, 'チャーン対策',         '🤝', ['解約防止','リテンション','契約継続']],
+      ['NPS',             9, 'NPS改善',              '🤝', ['顧客満足度','CSAT','フィードバック収集']],
+
+      // ── SaaS・業界 ──
+      ['SaaS',            9, 'SaaS業界経験',         '☁️', ['サブスクリプション','クラウドサービス']],
+      ['ARR',             9, 'ARR・MRR管理',         '☁️', ['MRR','年間経常収益','LTV管理']],
+      ['PLG',            10, 'PLG（製品主導成長）',  '☁️', ['プロダクトレッドグロース','セルフサーブ']],
+
+      // ── グローバル ──
+      ['グローバル',      8, 'グローバル経験',       '🌐', ['海外','外資','多国籍チーム']],
+      ['英語',            8, 'ビジネス英語',         '🌐', ['TOEIC','英語交渉','英語プレゼン']],
+    ];
+
+    // ===== Step1: 企業テキストに登場するキーワードだけ抽出（「必要要件」化） =====
+    const required = [];
+    KW_MASTER.forEach(([kw, weight, label, icon, synonyms]) => {
+      const allTerms = [kw, ...synonyms];
+      const appearsInCompany = allTerms.some(t => combined.includes(t));
+      if (appearsInCompany) {
+        required.push({ kw, weight, label, icon, synonyms });
+      }
+    });
+
+    // 企業テキストが薄くてキーワードがゼロのとき → フォールバック
+    if (required.length === 0) {
+      return {
+        score: 0,
+        hits: [],
+        misses: [{ icon: '⚠️', label: '企業情報が不足しています', kws: '求人票・事業内容を追記するとマッチ度が計算できます' }],
+        gapActions: [{ num: 1, text: 'Step 2の「求人票・企業概要」欄に、企業が求めるスキル・職種・業界キーワードを含む文章を貼り付けてください。' }],
+        matchRank: '─ データ不足',
+        matchSummary: '企業情報の入力が少ないため正確なマッチ度を計算できません。求人票のテキストを貼り付けてください。',
+      };
+    }
+
+    // ===== Step2: 「必須（MUST）」キーワードを特定 =====
+    const mustPattern = /必須|必要条件|MUST|require|required/i;
+    const mustSentences = combined.split(/[。\n。]/).filter(s => mustPattern.test(s));
+
+    // ===== Step3: 職務経歴書との照合 =====
+    const hits   = [];
+    const misses = [];
+    let totalWeight    = 0;
+    let matchedWeight  = 0;
+
+    required.forEach(({ kw, weight, label, icon, synonyms }) => {
+      const allTerms = [kw, ...synonyms];
+      totalWeight += weight;
+
+      // 職務経歴書でヒットするか（本キーワード or シノニム）
+      const foundTerm = allTerms.find(t => resumeText.includes(t));
+      if (foundTerm) {
+        // 数値との組み合わせコンテキストでヒットしたらボーナス（定量化加点）
+        const quantPattern = new RegExp(`\\d[^。]{0,25}${foundTerm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}|${foundTerm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[^。]{0,25}\\d`);
+        const bonus = quantPattern.test(resumeText) ? weight * 0.15 : 0;
+        matchedWeight += weight + bonus;
+        hits.push({ icon, label, kws: foundTerm });
+      } else {
+        // 必須要件でのミスは追加ペナルティ
+        const isMust = mustSentences.some(s => allTerms.some(t => s.includes(t)));
+        misses.push({ icon, label, kws: kw, isMust });
+      }
+    });
+
+    // ===== Step4: スコア計算（厳密化） =====
+    // ベーススコア：ウェイト加重マッチ率
+    let score = (matchedWeight / totalWeight) * 100;
+
+    // 必須ミスペナルティ（必須1件あたり−12点）
+    const mustMissCount = misses.filter(m => m.isMust).length;
+    score -= mustMissCount * 12;
+
+    // 全体ミス数ペナルティ（多いほど厳しく）
+    const missPenaltyRate = Math.min(misses.length * 3, 25);
+    score -= missPenaltyRate;
+
+    // 圧縮係数：素直な計算でも最大〜85点止まりになるよう調整
+    // score × 0.82 で天井を82点前後に。完全一致でも93点程度が上限。
+    score = score * 0.82;
+
+    // テキストが極端に短い職務経歴書にはペナルティ
+    if (resumeText.length < 200) score -= 15;
+    if (resumeText.length < 80)  score -= 20;
+
+    score = Math.round(Math.min(Math.max(score, 0), 98));
+
+    // ===== Step5: ギャップアクション =====
+    // キーワードミスがある場合 → ミスを優先して追記アクション
+    // キーワードミスがゼロでスコアが圧縮されている場合 → 表現・定量化の品質向上Tipsを表示
+    let gapActions;
+    let hasKeywordGap = misses.length > 0;
+
+    if (hasKeywordGap) {
+      gapActions = misses
+        .sort((a, b) => (b.isMust ? 1 : 0) - (a.isMust ? 1 : 0)) // 必須を先に
+        .slice(0, 5)
+        .map((m, i) => ({
+          num: i + 1,
+          text: `${m.isMust ? '【必須要件】' : ''}「${m.label}」の経験・実績を追記する（企業の求めるキーワード：「${m.kws}」）`,
+        }));
+    } else {
+      // キーワードは全てカバー済み → 「書き方の質」を上げる提案に切り替える
+      const qualityTips = [
+        '各実績に「前年比○%」「○件獲得」「○万円削減」など数値を紐づけ、定量的に表現する',
+        '「課題 → 取り組み → 成果」のSTAR構造で1エピソードずつ再構成し、採用担当者が読みやすい流れにする',
+        '「チーム○名をリードし」「予算○円規模で」など規模感・体制を明記して再現性をアピールする',
+        '業務ごとに「■業務内容」「■主な実績」の見出しを立て、箇条書き形式で整理する',
+        '最後に「この経験を活かし御社の○○に貢献したい」という一文を追記し、採用後イメージを醸成する',
+      ];
+      gapActions = qualityTips.map((text, i) => ({ num: i + 1, text }));
+    }
+
+    // ===== Step6: マッチランク =====
+    // hasKeywordGapの有無でsummaryの文言を分岐し、矛盾を排除する
+    let matchRank, matchSummary;
+    if (score >= 75) {
+      matchRank = '🏆 マッチ度：非常に高い';
+      matchSummary = hasKeywordGap
+        ? `マッチ率 ${score}点。企業が求めるスキル・経験と高い一致を示しています。下記の不足項目を追記するとさらに選考通過率が上がります。`
+        : `マッチ率 ${score}点。企業が求めるキーワードをカバーできています。あとは数値化・構成・表現の磨き込みでさらに差をつけられます。`;
+    } else if (score >= 60) {
+      matchRank = '✨ マッチ度：高い';
+      matchSummary = hasKeywordGap
+        ? `マッチ率 ${score}点。多くの要件でマッチしています。下記の不足項目を追記すれば競争力がさらに高まります。`
+        : `マッチ率 ${score}点。主要キーワードはカバーできています。実績の定量化と構成の整理でスコアをさらに伸ばせます。`;
+    } else if (score >= 40) {
+      matchRank = '📝 マッチ度：中程度';
+      matchSummary = hasKeywordGap
+        ? `マッチ率 ${score}点。一部の要件はカバーできていますが、企業が求めるキーワードで職務経歴書に書かれていない部分があります。`
+        : `マッチ率 ${score}点。キーワードはある程度カバーできていますが、記述の具体性・定量化が不足しています。`;
+    } else if (score >= 20) {
+      matchRank = '⚠️ マッチ度：低い';
+      matchSummary = `マッチ率 ${score}点。企業要件と職務経歴書の間に大きなギャップがあります。関連経験を掘り起こして追記してください。`;
+    } else {
+      matchRank = '🔴 マッチ度：要見直し';
+      matchSummary = `マッチ率 ${score}点。企業が求める要件と現在の職務経歴書の内容に大きなギャップがあります。応募可否の再検討、または大幅な追記が必要です。`;
+    }
+
+    return { score, hits, misses, gapActions, hasKeywordGap, matchRank, matchSummary };
+  }
+
+  /* ========================================
+     Before/After改善提案
+  ======================================== */
+  function generateImprovements(text, scores) {
+    const pool = [
+      {c:'① 実績の数値化（最重要）',
+       b:'日々の営業活動を通じてお客様へのご提案や関係構築を行い、売上に貢献しました。',
+       a:'担当顧客30社に月次提案を実施し、新規契約を年間12件獲得（目標比150%）。\n担当エリアの売上を前年比127%（+2,400万円）に向上させました。'},
+      {c:'② STAR法で課題→施策→成果を構造化',
+       b:'部内の雰囲気が良くなるよう取り組みました。',
+       a:'【課題】部門の離職率が年間20%と高く採用コストが増大\n【施策】月次1on1の実施・キャリアパス可視化ツールの導入を主導\n【成果】翌年の離職率を8%に改善、採用コストを年間240万円削減'},
+      {c:'③ 経験→御社への貢献を明示（組織貢献度アップ）',
+       b:'以上が私のこれまでの業務経験です。',
+       a:'上記で培った「課題の構造化力」と「チームを巻き込んだ推進力」を活かし、\n御社の○○事業における○○課題の解決に貢献したいと考えます。'},
+      {c:'④ 業務規模・チーム体制の明記',
+       b:'プロジェクトマネージャーとしてシステム開発を担当しました。',
+       a:'PMとして開発メンバー8名・予算2,000万円規模の基幹システム刷新を推進。\n納期どおりリリースし、業務工数を月間40時間削減しました。'},
+      {c:'⑤ 個人実績→組織展開・仕組み化（再現性のアピール）',
+       b:'提案書の質を上げるよう心がけていました。',
+       a:'自身の提案書フォーマットを標準化しチーム全員に横展開。\nチームの提案通過率が15%向上し、受注件数が前年比1.4倍に。'},
+      {c:'⑥ 職務経歴書の基本構成テンプレート',
+       b:'（会社名・期間・箇条書きが不足している場合の例）\n業務内容を文章でべた書きしている状態。',
+       a:'■ 会社名：○○株式会社（2021年4月〜現在）\n■ 役割：マーケティング部 シニアマネージャー（部下5名）\n■ 業務内容：\n  ‐ デジタルマーケティング戦略の立案・実行\n  ‐ 広告予算○千万円のROI管理\n■ 主な実績：\n  ‐ 広告費用対効果を前年比1.8倍に改善\n  ‐ SEOでオーガニック流入を月+3万UU達成'},
+      {c:'⑦ 受け身表現→能動的・主体的な表現へ',
+       b:'新しいツールの導入にあたって対応を行いました。',
+       a:'導入の必要性を提案し、経営層の承認を獲得。\nベンダー選定から社内展開まで一気通貫でプロジェクトを主導しました。'},
+    ];
+    if (scores.orgContrib < 50) return [pool[2], pool[4], pool[0], pool[1], pool[3], pool[5], pool[6]];
+    if (scores.specificity < 50) return [pool[0], pool[3], pool[1], pool[2], pool[4], pool[5], pool[6]];
+    return pool;
+  }
+
+  /**
+   * スコアに応じたランクと総評を返す
+   */
+  function getRankInfo(total) {
+    if (total >= 85) return { rank: '🏆 Sランク', summary: '非常に完成度の高い職務経歴書です。具体的な数字・実績・明確な構成が揃っており、採用担当者に強い印象を与えられます。', color: '#fbbf24' };
+    if (total >= 70) return { rank: '✨ Aランク', summary: '全体的によくまとまっています。いくつかの改善点を修正すればさらに競争力が上がります。', color: '#63b3ed' };
+    if (total >= 50) return { rank: '📝 Bランク', summary: 'ベースはできていますが、数値・実績の具体化が不十分です。添削ポイントを参考に書き直すことで大きく改善できます。', color: '#a78bfa' };
+    if (total >= 30) return { rank: '⚠️ Cランク', summary: '採用担当者の目線では情報が不足しています。特に「実績の数値化」と「構成の整備」を優先的に改善してください。', color: '#f59e0b' };
+    return { rank: '🔴 要改善', summary: '大幅な書き直しが必要です。まず構成（会社名・期間・業務・実績のセクション）を整えてから、各項目に数字を入れていきましょう。', color: '#ef4444' };
+  }
+
+  /* ========================================
+     UIの更新処理
+  ======================================== */
+
+  function renderResult(scores, allFeedback, improvements) {
+    const total = Math.round((scores.specificity + scores.achievement + scores.expression + scores.structure + scores.orgContrib) / 5);
+    const { rank, summary, color } = getRankInfo(total);
+
+    const circle = document.getElementById('score-circle');
+    const circumference = 339.3;
+    const offset = circumference - (total / 100) * circumference;
+    circle.style.stroke = color;
+    circle.style.strokeDashoffset = offset;
+
+    animateNumber('score-num', 0, total, 1200);
+    document.getElementById('score-rank').textContent = rank;
+    document.getElementById('score-rank').style.color = color;
+    document.getElementById('score-summary').textContent = summary;
+
+    animateNumber('score-specificity', 0, scores.specificity, 1000);
+    animateNumber('score-achievement', 0, scores.achievement, 1000);
+    animateNumber('score-expression', 0, scores.expression, 1000);
+    animateNumber('score-structure', 0, scores.structure, 1000);
+    animateNumber('score-orgcontrib', 0, scores.orgContrib, 1000);
+
+    setTimeout(() => {
+      document.getElementById('bar-specificity').style.width = scores.specificity + '%';
+      document.getElementById('bar-achievement').style.width = scores.achievement + '%';
+      document.getElementById('bar-expression').style.width = scores.expression + '%';
+      document.getElementById('bar-structure').style.width = scores.structure + '%';
+      document.getElementById('bar-orgcontrib').style.width = scores.orgContrib + '%';
+    }, 100);
+
+    const feedbackList = document.getElementById('feedback-list');
+    feedbackList.innerHTML = '';
+    allFeedback.forEach((item, i) => {
+      const el = document.createElement('div');
+      el.className = `feedback-item ${item.type}`;
+      el.style.animationDelay = `${i * 0.08}s`;
+      const tagMap = { success: '✓ 良い点', warning: '△ 改善提案', danger: '✕ 要修正' };
+      el.innerHTML = `
+        <div class="feedback-tag">${tagMap[item.type]}</div>
+        <div class="feedback-text">${item.text}</div>
+        ${item.sub ? `<div class="feedback-sub">${item.sub}</div>` : ''}
+      `;
+      feedbackList.appendChild(el);
+    });
+
+    const improveList = document.getElementById('improve-list');
+    improveList.innerHTML = '';
+    if (improvements.length > 0) {
+      improvements.forEach(imp => {
+        const el = document.createElement('div');
+        el.className = 'improve-item';
+        el.innerHTML = `
+          <div class="improve-label">📌 ${imp.c}</div>
+          <div class="improve-before">${escapeHtml(imp.b)}</div>
+          <div class="improve-arrow">↓ 改善後</div>
+          <div class="improve-after">${escapeHtml(imp.a)}</div>
+        `;
+        improveList.appendChild(el);
+      });
+    }
+  }
+
+  function renderMatchResult(matchData) {
+    const panel = document.getElementById('match-panel');
+    if (!matchData) { panel.classList.remove('show'); return; }
+
+    panel.classList.add('show');
+
+    // スコアアニメーション
+    const circumference = 283.0;
+    const offset = circumference - (matchData.score / 100) * circumference;
+    document.getElementById('match-score-circle').style.strokeDashoffset = offset;
+    animateNumber('match-score-num', 0, matchData.score, 1200);
+
+    document.getElementById('match-rank-text').textContent = matchData.matchRank;
+    document.getElementById('match-summary-text').textContent = matchData.matchSummary;
+
+    const url = document.getElementById('company-url').value.trim();
+    document.getElementById('match-url-display').textContent = url ? `対象企業: ${url}` : '';
+
+    // ヒット
+    const hitsEl = document.getElementById('match-hits');
+    hitsEl.innerHTML = '';
+    if (matchData.hits.length === 0) {
+      hitsEl.innerHTML = '<div class="match-item miss"><span class="mi-icon">⚠️</span><div class="mi-text">マッチする項目がありません。企業情報を追加してください。</div></div>';
+    } else {
+      matchData.hits.forEach(h => {
+        const el = document.createElement('div');
+        el.className = 'match-item hit';
+        el.innerHTML = `<span class="mi-icon">${h.icon}</span><div class="mi-text">${h.label}<div class="mi-kw">${h.kws}</div></div>`;
+        hitsEl.appendChild(el);
+      });
+    }
+
+    // ミス
+    const missesEl = document.getElementById('match-misses');
+    missesEl.innerHTML = '';
+    if (matchData.misses.length === 0) {
+      // キーワードギャップなし → "書き方の質向上" セクションに誘導
+      missesEl.innerHTML = '<div class="match-item hit"><span class="mi-icon">✅</span><div class="mi-text">キーワードはすべてカバー済み<div class="mi-kw">下記「品質向上ヒント」で表現・定量化をさらに磨けます</div></div></div>';
+    } else {
+      matchData.misses.forEach(m => {
+        const el = document.createElement('div');
+        el.className = 'match-item miss';
+        el.innerHTML = `<span class="mi-icon">${m.icon}</span><div class="mi-text">${m.label}${m.isMust ? ' <span style="color:#fca5a5;font-size:10px;font-weight:700;">必須</span>' : ''}<div class="mi-kw">企業が求めるキーワード：${m.kws}</div></div>`;
+        missesEl.appendChild(el);
+      });
+    }
+
+    // ギャップアクション（キーワード不足 or 品質向上ヒントを状況に応じて切り替え）
+    const gapList = document.getElementById('gap-action-list');
+    const gapTitle = document.querySelector('.gap-actions-title');
+    gapList.innerHTML = '';
+    if (matchData.gapActions.length > 0) {
+      // タイトルをキーワードギャップ有無で切り替え
+      if (gapTitle) {
+        gapTitle.textContent = matchData.hasKeywordGap
+          ? '📝 マッチ度を上げるために追記すべきこと（優先順位順）'
+          : '✨ 品質向上ヒント：スコアをさらに伸ばすための書き方改善（優先順位順）';
+      }
+      matchData.gapActions.forEach(a => {
+        const el = document.createElement('div');
+        el.className = 'gap-action-item';
+        el.innerHTML = `<span class="ga-num">${a.num}</span><span>${a.text}</span>`;
+        gapList.appendChild(el);
+      });
+      document.getElementById('gap-actions').style.display = 'block';
+    } else {
+      document.getElementById('gap-actions').style.display = 'none';
+    }
+  }
+
+  function animateNumber(id, from, to, duration) {
+    const el = document.getElementById(id);
+    const start = performance.now();
+    function step(now) {
+      const progress = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      el.textContent = Math.round(from + (to - from) * eased);
+      if (progress < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>');
+  }
+
+  /* ========================================
+     メイン実行関数
+  ======================================== */
+  function analyzeResume() {
+    const text = resumeTextarea.value.trim();
+    if (text.length < 30) {
+      alert('職務経歴書の内容を貼り付けてください（30文字以上）');
+      return;
+    }
+
+    const btn = document.getElementById('analyze-btn');
+    btn.classList.add('loading');
+
+    setTimeout(() => {
+      const spec = calcSpecificityScore(text);
+      const ach  = calcAchievementScore(text);
+      const expr = calcExpressionScore(text);
+      const str  = calcStructureScore(text);
+      const org  = calcOrgContribScore(text);
+
+      const scores = {
+        specificity: spec.score,
+        achievement: ach.score,
+        expression:  expr.score,
+        structure:   str.score,
+        orgContrib:  org.score,
+      };
+
+      const allFeedback = [
+        ...str.details,
+        ...spec.details,
+        ...ach.details,
+        ...expr.details,
+        ...org.details,
+      ].sort((a, b) => {
+        const order = { danger: 0, warning: 1, success: 2 };
+        return order[a.type] - order[b.type];
+      });
+
+      const improvements = generateImprovements(text, scores);
+
+      // 企業マッチ度（Step 2が入力された場合のみ）
+      const companyInfo = document.getElementById('company-info').value.trim();
+      const companyUrl  = document.getElementById('company-url').value.trim();
+      const matchData = calcMatchScore(text, companyInfo, companyUrl);
+
+      const resultPanel = document.getElementById('result-panel');
+      resultPanel.classList.add('show');
+      resultPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+      renderResult(scores, allFeedback, improvements);
+      renderMatchResult(matchData);
+
+      btn.classList.remove('loading');
+    }, 1400);
+  }
+
+  /* ========================================
+     コピー機能
+  ======================================== */
+  function copyFeedback() {
+    const items = document.querySelectorAll('.feedback-item');
+    let text = '【職務経歴書 添削レポート】\n\n';
+    items.forEach(item => {
+      const tag  = item.querySelector('.feedback-tag')?.textContent || '';
+      const main = item.querySelector('.feedback-text')?.textContent || '';
+      const sub  = item.querySelector('.feedback-sub')?.textContent || '';
+      text += `${tag} ${main}`;
+      if (sub) text += `\n→ ${sub}`;
+      text += '\n\n';
+    });
+
+    // マッチ度も含める
+    const matchPanel = document.getElementById('match-panel');
+    if (matchPanel.classList.contains('show')) {
+      const matchScore = document.getElementById('match-score-num').textContent;
+      const matchRank  = document.getElementById('match-rank-text').textContent;
+      text += `\n【企業マッチ度】\n${matchRank}（スコア: ${matchScore}/100）\n`;
+      document.querySelectorAll('#gap-action-list .gap-action-item').forEach(el => {
+        text += `・${el.querySelector('span:last-child')?.textContent}\n`;
+      });
+    }
+
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = document.getElementById('copy-btn');
+      btn.textContent = '✅ コピーしました！';
+      setTimeout(() => { btn.textContent = '📋 フィードバックをコピー'; }, 2500);
+    });
+  }
+</script>
+</body>
+</html>
